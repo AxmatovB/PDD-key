@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imtihon uchun MUHIM raqamlar — Interaktiv qo'llanma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --asphalt:#1B2130;
+  --asphalt-2:#242C40;
+  --paper:#F3F7FC;
+  --card:#FFFFFF;
+  --ink:#1B2130;
+  --muted:#5A6478;
+  --sign-red:#E0301E;
+  --sign-blue:#0057B8;
+  --sign-yellow:#FFC700;
+  --sign-green:#00843D;
+  --line:#DCE4F0;
+  --radius:18px;
+  --shadow:0 8px 24px rgba(27,33,48,.10);
+  --shadow-hover:0 14px 34px rgba(27,33,48,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Manrope',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{font-family:'Russo One',sans-serif;font-weight:400;letter-spacing:.01em}
+
+/* ===== HEADER: night road ===== */
+header{
+  background:linear-gradient(180deg,#101627 0%,var(--asphalt) 100%);
+  color:#fff;
+  padding:44px 20px 0;
+  position:relative;
+  overflow:hidden;
+}
+.hero{max-width:1080px;margin:0 auto;text-align:center;position:relative;z-index:2}
+.hero .eyebrow{
+  display:inline-block;background:var(--sign-yellow);color:var(--asphalt);
+  font-weight:800;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 16px;border-radius:999px;margin-bottom:18px;
+}
+.hero h1{font-size:clamp(1.7rem,4.5vw,3rem);line-height:1.15;margin-bottom:14px}
+.hero h1 .y{color:var(--sign-yellow)}
+.hero p{color:#B9C3D8;max-width:640px;margin:0 auto 26px;font-size:1.02rem}
+.hero .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+.hero .stat{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;padding:10px 18px;font-size:.86rem;color:#DDE5F2;
+}
+.hero .stat b{font-family:'Russo One';color:var(--sign-yellow);font-size:1.15rem;margin-right:6px}
+
+/* animated road */
+.road{position:relative;height:96px;background:#2A3247;border-top:5px solid #3A4460;overflow:hidden}
+.road .dashes{
+  position:absolute;top:50%;left:0;width:200%;height:6px;transform:translateY(-50%);
+  background:repeating-linear-gradient(90deg,var(--sign-yellow) 0 60px,transparent 60px 120px);
+  animation:roadmove 2.4s linear infinite;
+}
+.road .car{
+  position:absolute;top:14px;left:8%;font-size:2.2rem;
+  animation:carbob 1.6s ease-in-out infinite;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));
+}
+.road .car2{top:auto;bottom:10px;left:auto;right:10%;transform:scaleX(-1);animation-delay:.7s}
+@keyframes roadmove{from{transform:translate(0,-50%)}to{transform:translate(-120px,-50%)}}
+@keyframes carbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ===== NAV TABS ===== */
+nav{
+  position:sticky;top:0;z-index:50;background:var(--asphalt);
+  box-shadow:0 4px 18px rgba(0,0,0,.25);
+}
+.tabs{max-width:1080px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;background:transparent;border:1.5px solid transparent;color:#AAB4CC;
+  font-family:'Manrope';font-weight:700;font-size:.86rem;padding:9px 15px;border-radius:12px;
+  cursor:pointer;white-space:nowrap;transition:all .22s ease;display:flex;align-items:center;gap:7px;
+}
+.tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab.active{background:var(--sign-yellow);color:var(--asphalt);border-color:var(--sign-yellow)}
+.tab .ico{font-size:1.05rem}
+
+/* ===== SEARCH ===== */
+.searchwrap{max-width:1080px;margin:26px auto 0;padding:0 20px}
+.searchbox{
+  display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);
+  border-radius:999px;padding:12px 20px;box-shadow:var(--shadow);transition:border-color .2s;
+}
+.searchbox:focus-within{border-color:var(--sign-blue)}
+.searchbox input{border:0;outline:0;flex:1;font-family:'Manrope';font-size:1rem;background:transparent;color:var(--ink)}
+.search-hint{font-size:.82rem;color:var(--muted);margin:8px 0 0 22px;display:none}
+
+/* ===== SECTIONS ===== */
+main{max-width:1080px;margin:0 auto;padding:26px 20px 80px}
+section.panel{display:none;animation:fadein .4s ease}
+section.panel.show{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sec-title{display:flex;align-items:center;gap:14px;margin:34px 0 18px}
+.sec-title:first-child{margin-top:6px}
+.sec-title .badge{
+  width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;box-shadow:var(--shadow);
+}
+.sec-title h2{font-size:clamp(1.1rem,2.6vw,1.5rem)}
+.sec-title small{display:block;font-family:'Manrope';font-weight:600;color:var(--muted);font-size:.82rem;margin-top:3px;letter-spacing:0}
+.b-red{background:#FCE4E1}.b-blue{background:#E0ECFB}.b-yellow{background:#FFF4CC}.b-green{background:#DFF2E7}
+
+/* card grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:18px;display:flex;align-items:center;gap:16px;
+  box-shadow:var(--shadow);transition:transform .22s ease,box-shadow .22s ease;
+  opacity:0;transform:translateY(18px);
+}
+.card.vis{opacity:1;transform:none;transition:transform .5s cubic-bezier(.2,.7,.3,1),box-shadow .22s,opacity .5s}
+.card:hover{transform:translateY(-4px) scale(1.015);box-shadow:var(--shadow-hover)}
+.card .txt{flex:1}
+.card .txt p{font-size:.92rem;font-weight:600;color:var(--ink)}
+.card .txt .note{font-size:.8rem;color:var(--muted);font-weight:600;margin-top:4px}
+
+/* SPEED-LIMIT SIGN (red ring) */
+.sign-speed{
+  width:66px;height:66px;border-radius:50%;flex-shrink:0;
+  background:#fff;border:7px solid var(--sign-red);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Russo One';font-size:1.45rem;color:var(--ink);
+  box-shadow:0 3px 10px rgba(224,48,30,.25);
+  transition:transform .25s ease;
+}
+.card:hover .sign-speed{transform:rotate(-6deg) scale(1.08)}
+/* BLUE INFO SIGN (rounded square) */
+.sign-info{
+  width:66px;height:66px;border-radius:14px;flex-shrink:0;
+  background:var(--sign-blue);color:#fff;border:3px solid #fff;outline:2px solid var(--sign-blue);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Russo One';box-shadow:0 3px 10px rgba(0,87,184,.3);
+  transition:transform .25s ease;text-align:center;line-height:1.05;padding:4px;
+}
+.sign-info .v{font-size:1.15rem}.sign-info .u{font-size:.58rem;font-family:'Manrope';font-weight:800;opacity:.9;text-transform:uppercase;letter-spacing:.05em}
+.card:hover .sign-info{transform:rotate(4deg) scale(1.08)}
+/* YELLOW WARNING DIAMOND */
+.sign-warn{
+  width:60px;height:60px;flex-shrink:0;transform:rotate(45deg);border-radius:12px;margin:6px 8px;
+  background:var(--sign-yellow);border:3px solid var(--asphalt);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(255,199,0,.4);transition:transform .25s ease;
+}
+.sign-warn span{transform:rotate(-45deg);font-family:'Russo One';font-size:.86rem;color:var(--asphalt);text-align:center;line-height:1}
+.card:hover .sign-warn{transform:rotate(45deg) scale(1.1)}
+/* RED PROHIBITION */
+.sign-no{
+  width:66px;height:66px;border-radius:50%;flex-shrink:0;position:relative;
+  background:var(--sign-red);border:4px solid #fff;outline:2px solid var(--sign-red);
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+  box-shadow:0 3px 10px rgba(224,48,30,.35);transition:transform .25s ease;
+}
+.sign-no::after{content:'';position:absolute;inset:6px;border-radius:50%;border-top:5px solid #fff;transform:rotate(-45deg)}
+.card:hover .sign-no{transform:scale(1.08)}
+/* GREEN MED CROSS */
+.sign-med{
+  width:66px;height:66px;border-radius:14px;flex-shrink:0;
+  background:var(--sign-green);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:'Russo One';font-size:1.1rem;box-shadow:0 3px 10px rgba(0,132,61,.3);
+  transition:transform .25s;text-align:center;line-height:1.1;padding:5px;
+}
+.card:hover .sign-med{transform:scale(1.08) rotate(-3deg)}
+
+/* ===== BRAKING BARS ===== */
+.brakes{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.brakerow{display:grid;grid-template-columns:92px 1fr 70px;align-items:center;gap:14px;margin:16px 0}
+.brakerow .spd{
+  width:58px;height:58px;border-radius:50%;background:#fff;border:6px solid var(--sign-red);
+  display:flex;align-items:center;justify-content:center;font-family:'Russo One';font-size:1.05rem;margin:0 auto;
+}
+.brakebar{height:30px;border-radius:8px;background:#EDF2FA;position:relative;overflow:hidden}
+.brakebar .fill{
+  height:100%;width:0;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;
+  padding-right:10px;color:#fff;font-weight:800;font-size:.82rem;
+  background:linear-gradient(90deg,var(--sign-green),var(--sign-yellow) 60%,var(--sign-red));
+  transition:width 1.2s cubic-bezier(.2,.8,.3,1);
+}
+.brakerow .m{font-family:'Russo One';font-size:1.05rem;text-align:right}
+.brakes .cap{font-size:.85rem;color:var(--muted);font-weight:600;margin-top:6px}
+
+/* ===== SLOPE (parking brake) ===== */
+.slopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.slope{
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:20px;text-align:center;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s;
+}
+.slope:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.slope .pct{font-family:'Russo One';font-size:2.2rem;color:var(--sign-blue)}
+.slope .hill{
+  height:64px;margin:12px auto;position:relative;width:150px;
+}
+.slope .hill svg{width:100%;height:100%}
+.slope h3{font-size:.95rem;margin-bottom:5px}
+.slope p{font-size:.82rem;color:var(--muted);font-weight:600}
+
+/* ===== TABLE-STYLE LIST ===== */
+.rules{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.rule{display:flex;gap:14px;align-items:flex-start;padding:15px 20px;border-bottom:1px solid var(--line);transition:background .2s}
+.rule:last-child{border-bottom:0}
+.rule:hover{background:#F6F9FE}
+.rule .ico{font-size:1.35rem;flex-shrink:0;margin-top:1px}
+.rule p{font-size:.92rem;font-weight:600}
+.rule p b{color:var(--sign-red)}
+
+/* ===== FLASHCARDS / QUIZ ===== */
+.quizwrap{max-width:640px;margin:0 auto;text-align:center}
+.flash{
+  perspective:1200px;height:300px;cursor:pointer;margin:22px 0;
+}
+.flash .inner{
+  position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,.9,.3,1);
+  transform-style:preserve-3d;
+}
+.flash.flipped .inner{transform:rotateY(180deg)}
+.flash .face{
+  position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:30px;gap:14px;box-shadow:var(--shadow-hover);
+}
+.flash .front{background:linear-gradient(160deg,var(--sign-blue),#003C80);color:#fff}
+.flash .back{background:linear-gradient(160deg,var(--sign-yellow),#E8A800);color:var(--asphalt);transform:rotateY(180deg)}
+.flash .q{font-size:1.15rem;font-weight:800;line-height:1.4}
+.flash .a{font-family:'Russo One';font-size:2rem}
+.flash .a-note{font-weight:700;font-size:.95rem;opacity:.85}
+.flash .tap{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;opacity:.7}
+.flash .catlbl{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;background:rgba(255,255,255,.18);padding:5px 13px;border-radius:999px}
+.back .catlbl{background:rgba(27,33,48,.14)}
+.quizbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{
+  font-family:'Manrope';font-weight:800;font-size:.95rem;padding:13px 26px;border-radius:999px;
+  border:0;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:var(--shadow);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+.btn:active{transform:translateY(0)}
+.btn-y{background:var(--sign-yellow);color:var(--asphalt)}
+.btn-b{background:var(--sign-blue);color:#fff}
+.btn-g{background:var(--sign-green);color:#fff}
+.quizcount{font-weight:800;color:var(--muted);font-size:.88rem;margin-top:14px}
+.progressbar{height:8px;border-radius:99px;background:#E2E9F5;margin:18px auto 0;max-width:420px;overflow:hidden}
+.progressbar .p{height:100%;width:0;background:linear-gradient(90deg,var(--sign-blue),var(--sign-green));border-radius:99px;transition:width .4s ease}
+
+/* highlight matched search */
+mark{background:var(--sign-yellow);border-radius:4px;padding:0 2px}
+.hidden-by-search{display:none!important}
+.noresult{display:none;text-align:center;padding:40px 20px;color:var(--muted);font-weight:700}
+.noresult.show{display:block}
+
+/* ===== CLICKABLE CARDS (rasm) ===== */
+.card,.rule,.slope{position:relative}
+.has-ill{cursor:pointer}
+.has-ill::after{
+  content:'🖼️';position:absolute;top:10px;right:12px;font-size:.85rem;
+  opacity:0;transition:opacity .2s;
+}
+.has-ill:hover::after{opacity:.7}
+
+/* ===== MEDICAL MODAL ===== */
+.modal-ov{
+  position:fixed;inset:0;background:rgba(16,22,39,.74);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal-ov.open{display:flex;animation:fadein .22s ease}
+.modal{
+  background:#fff;border-radius:24px;max-width:480px;width:100%;
+  padding:26px 24px 22px;position:relative;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.4);max-height:92vh;overflow-y:auto;
+  animation:popin .28s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes popin{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .m-close{
+  position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
+  border:0;background:#EEF3FA;color:var(--ink);font-size:1.1rem;font-weight:800;
+  cursor:pointer;transition:background .2s,transform .2s;
+}
+.modal .m-close:hover{background:#FCE4E1;transform:rotate(90deg)}
+.modal .m-cat{
+  display:inline-block;background:var(--sign-green);color:#fff;font-weight:800;
+  font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 14px;border-radius:999px;margin-bottom:10px;
+}
+.modal h3{font-size:1.15rem;margin-bottom:6px}
+.modal .m-ill{
+  background:#F3F7FC;border:1.5px solid var(--line);border-radius:18px;
+  padding:10px;margin:14px 0;
+}
+.modal .m-ill svg{width:100%;height:auto;display:block}
+.modal .m-desc{font-size:.94rem;font-weight:600;color:var(--ink);line-height:1.6}
+
+/* footer */
+footer{background:var(--asphalt);color:#8E99B5;text-align:center;padding:32px 20px;font-size:.85rem;font-weight:600}
+footer b{color:var(--sign-yellow)}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .brakerow{grid-template-columns:70px 1fr 56px;gap:8px}
+  .brakerow .spd{width:50px;height:50px;font-size:.9rem;border-width:5px}
+  .flash{height:340px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .card{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero">
+    <span class="eyebrow">🚦 Imtihon uchun "MUHIM" raqamlar</span>
+    <h1>Yo'l harakati xavfsizligi:<br><span class="y">barcha texnik ko'rsatkichlar</span> bir joyda</h1>
+    <p>Tezlik cheklovlari, masofalar, to'xtash qoidalari, transport o'lchamlari va birinchi tibbiy yordam — hammasi interaktiv kartalarda. Ustiga bosing, qidiring, test rejimida yodlang!</p>
+    <div class="stats">
+      <div class="stat"><b>6</b> bo'lim</div>
+      <div class="stat"><b>80+</b> muhim raqam</div>
+      <div class="stat"><b>∞</b> test rejimi</div>
+    </div>
+  </div>
+  <div class="road">
+    <div class="dashes"></div>
+    <div class="car">🚗</div>
+    <div class="car car2">🚙</div>
+  </div>
+</header>
+
+<nav>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-panel="p-speed"><span class="ico">🚗</span>Tezlik</button>
+    <button class="tab" data-panel="p-dist"><span class="ico">📏</span>Masofa va tormoz</button>
+    <button class="tab" data-panel="p-stop"><span class="ico">🅿️</span>To'xtash</button>
+    <button class="tab" data-panel="p-size"><span class="ico">🚛</span>O'lchamlar va yuk</button>
+    <button class="tab" data-panel="p-people"><span class="ico">👥</span>Odam tashish va texnik</button>
+    <button class="tab" data-panel="p-med"><span class="ico">🩺</span>Tibbiy yordam</button>
+    <button class="tab" data-panel="p-quiz"><span class="ico">🎯</span>Test rejimi</button>
+  </div>
+</nav>
+
+<div class="searchwrap" id="searchwrap">
+  <div class="searchbox">
+    <span>🔍</span>
+    <input type="text" id="search" placeholder="Qidirish: masalan '50 metr', 'jgut', 'mototsikl'...">
+  </div>
+</div>
+
+<main>
+
+<!-- ============ TEZLIK ============ -->
+<section class="panel show" id="p-speed">
+
+  <div class="sec-title"><div class="badge b-blue">🏙️</div><div><h2>Aholi punktida — hudud bo'yicha</h2><small>Yo'l harakati qoidalari: tezlik</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-speed">20</div><div class="txt"><p>Turar joy dahalari</p><div class="note">Hovlilar va ichki yo'llarda (uylar orasida)</div></div></div>
+    <div class="card"><div class="sign-speed">30</div><div class="txt"><p>Ta'lim maskanlari</p><div class="note">Maktab va bog'chalar atrofida (tegishli belgilar o'rnatilgan bo'lsa)</div></div></div>
+    <div class="card"><div class="sign-speed">60</div><div class="txt"><p>Shahar markazlari</p><div class="note">Toshkent, Nukus va viloyat markazlari</div></div></div>
+    <div class="card"><div class="sign-speed">70</div><div class="txt"><p>Boshqa aholi punktlari</p><div class="note">Qishloq va tuman yo'llari</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-green">🛣️</div><div><h2>Aholi punktlaridan tashqarida</h2><small>Trassa va shaharlararo yo'llar</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-speed">100</div><div class="txt"><p>Yengil avtomobillar</p><div class="note">Va 3,5 tonnagacha bo'lgan yuk mashinalari</div></div></div>
+    <div class="card"><div class="sign-speed">90</div><div class="txt"><p>Shaharlararo transport</p><div class="note">Avtobus va mikroavtobuslar</div></div></div>
+    <div class="card"><div class="sign-speed">80</div><div class="txt"><p>Og'ir transport</p><div class="note">Mototsikllar va 3,5 tonnadan ortiq yuk avtomobillari</div></div></div>
+    <div class="card"><div class="sign-speed">70</div><div class="txt"><p>Tirkamalar</p><div class="note">Tirkamali yuk avtomobillari</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-red">⚠️</div><div><h2>Maxsus holatlar</h2><small>Har qanday yo'llarda amal qiladi</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-speed">60</div><div class="txt"><p>Odam tashish</p><div class="note">Yukxonada (kuzovda) odam bo'lganda</div></div></div>
+    <div class="card"><div class="sign-speed">60</div><div class="txt"><p>Bolalar guruhi</p><div class="note">Tashkiliy ravishda bolalar tashiyotgan transportlar</div></div></div>
+    <div class="card"><div class="sign-speed">50</div><div class="txt"><p>Shatakka olish</p><div class="note">Buksirovka vaqtida</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">DY</span><span class="u">ruxsat</span></div><div class="txt"><p>Kelishilgan tezlik</p><div class="note">DYHXX ruxsati bilan — xavfli va juda og'ir yuklar uchun</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-yellow">🚙</div><div><h2>Transport vositasi turi bo'yicha</h2><small>To'liq jadval — 20 dan 100 km/soat gacha</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-speed">20</div><div class="txt"><p>Turar joy dahalari va yondosh hududlar</p><div class="note">Uylar orasida — barcha transport uchun</div></div></div>
+    <div class="card"><div class="sign-speed">30</div><div class="txt"><p>Maktab va bog'chalar atrofida</p><div class="note">Tegishli belgilar o'rnatilgan bo'lsa</div></div></div>
+    <div class="card"><div class="sign-speed">50</div><div class="txt"><p>Shatakka olgan avtomobillar</p><div class="note">Mexanik transport vositalarini shatakka olganda</div></div></div>
+    <div class="card"><div class="sign-speed">60</div><div class="txt"><p>Odam tashiyotgan yuk avtomobillari</p><div class="note">Kuzovda odam bo'lganda</div></div></div>
+    <div class="card"><div class="sign-speed">60</div><div class="txt"><p>Bolalar guruhi tashilayotgan avtomobillar</p><div class="note">Tashkiliy tashish</div></div></div>
+    <div class="card"><div class="sign-speed">70</div><div class="txt"><p>Tirkamali yuk avtomobillari</p><div class="note">Yuk avto + tirkama</div></div></div>
+    <div class="card"><div class="sign-speed">80</div><div class="txt"><p>Shaharlararo bo'lmagan boshqa avtobuslar</p><div class="note">Oddiy avtobuslar</div></div></div>
+    <div class="card"><div class="sign-speed">80</div><div class="txt"><p>Og'ir yuk avtomobillari</p><div class="note">Ruxsat etilgan to'la vazni 3,5 tonnadan ortiq</div></div></div>
+    <div class="card"><div class="sign-speed">80</div><div class="txt"><p>Mototsikllar</p><div class="note">Aholi punktidan tashqarida</div></div></div>
+    <div class="card"><div class="sign-speed">80</div><div class="txt"><p>Tirkamali yengil avtomobillar</p><div class="note">Yengil avto + tirkama</div></div></div>
+    <div class="card"><div class="sign-speed">90</div><div class="txt"><p>Shaharlararo avtobus va mikroavtobuslar</p><div class="note">Muntazam qatnovdagi</div></div></div>
+    <div class="card"><div class="sign-speed">100</div><div class="txt"><p>Yengil avtomobillar</p><div class="note">Eng yuqori ruxsat etilgan tezlik</div></div></div>
+    <div class="card"><div class="sign-speed">100</div><div class="txt"><p>Yengil yuk avtomobillari</p><div class="note">Ruxsat etilgan to'la vazni 3,5 tonnadan oshmaydigan</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-red">🚫</div><div><h2>Tezlik tanlashda muhim taqiqlar</h2><small>Haydovchi uchun</small></div></div>
+  <div class="rules">
+    <div class="rule"><span class="ico">🚫</span><p><b>Eng yuqori tezlikdan oshirish taqiqlanadi</b> — transport vositasining texnik tavsifnomasida belgilangan tezlikdan.</p></div>
+    <div class="rule"><span class="ico">🐢</span><p><b>Juda past tezlikda harakatlanib</b>, zaruriyat bo'lmaganda boshqalarga xalaqit berish taqiqlanadi.</p></div>
+    <div class="rule"><span class="ico">🛑</span><p><b>Keskin tormoz berish taqiqlanadi</b> — yo'l-transport hodisasining oldini olish holatlaridan tashqari.</p></div>
+  </div>
+</section>
+
+<!-- ============ MASOFA / TORMOZ ============ -->
+<section class="panel" id="p-dist">
+
+  <div class="sec-title"><div class="badge b-red">🛑</div><div><h2>Tormozlanish (to'xtash) masofasi</h2><small>Tezlik qancha yuqori — masofa shuncha uzun</small></div></div>
+  <div class="brakes" id="brakes">
+    <div class="brakerow"><div class="spd">108</div><div class="brakebar"><div class="fill" data-w="100">30 m</div></div><div class="m">30 metr</div></div>
+    <div class="brakerow"><div class="spd">90</div><div class="brakebar"><div class="fill" data-w="83">25 m</div></div><div class="m">25 metr</div></div>
+    <div class="brakerow"><div class="spd">72</div><div class="brakebar"><div class="fill" data-w="66">20 m</div></div><div class="m">20 metr</div></div>
+    <p class="cap">💡 Oson yodlash: 108→30, 90→25, 72→20 — tezlik 18 ga kamaysa, masofa 5 metrga qisqaradi.</p>
+  </div>
+
+  <div class="sec-title"><div class="badge b-blue">🚂</div><div><h2>Temir yo'l kesishmasi</h2><small>Tezlikni pasaytirish va taqiqlar</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">100</span><span class="u">metr</span></div><div class="txt"><p>Quvib o'tish taqiqlanadi</p><div class="note">Temir yo'l kesishmasigacha 100 metr masofada</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">50</span><span class="u">metr</span></div><div class="txt"><p>To'xtab turish taqiqlanadi</p><div class="note">Temir yo'l kesishmasigacha 50 metr masofada</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-yellow">⚠️</div><div><h2>Ogohlantiruvchi belgilar masofasi</h2><small>Tezlikka tayyorlanish uchun</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-warn"><span>150–300</span></div><div class="txt"><p>Aholi punktidan tashqarida</p><div class="note">Ogohlantirish belgilari 150–300 metr oldin o'rnatiladi</div></div></div>
+    <div class="card"><div class="sign-warn"><span>50–100</span></div><div class="txt"><p>Aholi punktida</p><div class="note">Ogohlantirish belgilari 50–100 metr oldin o'rnatiladi</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-green">📐</div><div><h2>Boshqa muhim masofalar</h2><small>Tezlik tanlashda e'tiborga olish kerak</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">300</span><span class="u">metr</span></div><div class="txt"><p>Maktab va bog'cha atrofida</p><div class="note">Tezlik cheklangan hudud masofasi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">20</span><span class="u">metr</span></div><div class="txt"><p>Shatakka olishda</p><div class="note">Ulangan transportlarning umumiy uzunligi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">4–6</span><span class="u">metr</span></div><div class="txt"><p>Egiluvchan ulagich (tros)</p><div class="note">Arqonli bog'lam uzunligi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">≤4</span><span class="u">metr</span></div><div class="txt"><p>Qattiq ulagich (temir)</p><div class="note">Maksimal uzunligi 4 metrgacha</div></div></div>
+  </div>
+</section>
+
+<!-- ============ TO'XTASH ============ -->
+<section class="panel" id="p-stop">
+
+  <div class="sec-title"><div class="badge b-blue">📏</div><div><h2>Masofalar tahlili — metrlar bo'yicha</h2><small>Qayerda va qancha masofada to'xtash mumkin emas</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">3</span><span class="u">metr</span></div><div class="txt"><p>Yaxlit chiziq / qarama-qarshi yo'l cheti</p><div class="note">To'xtagan transport bilan orasida kamida 3 m qolishi kerak. Kam bo'lsa — to'xtash taqiqlanadi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">10</span><span class="u">metr</span></div><div class="txt"><p>Piyodalar o'tish joyi</p><div class="note">O'tish joyidan oldin kamida 10 metr</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">15</span><span class="u">metr</span></div><div class="txt"><p>Yo'nalishli transport bekatlari</p><div class="note">Bekat ko'rsatkichidan oldin va keyin 15 m da to'xtash taqiqlanadi (yo'lovchi tushirish/chiqarish mustasno, xalaqit bermasa)</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">30</span><span class="u">metr</span></div><div class="txt"><p>Chorrahalarda</p><div class="note">Kesishayotgan qatnov qismi chetidan kamida 30 metr</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">50</span><span class="u">metr</span></div><div class="txt"><p>Temir yo'l kesishmalari</p><div class="note">Kamida 50 metr masofada to'xtab turish (parking) taqiqlanadi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">100</span><span class="u">metr</span></div><div class="txt"><p>Ko'rinish cheklangan joylar</p><div class="note">Yo'l ko'rinishi 100 m dan kam joylarda (tepaliklar, xavfli burilishlar) to'xtash taqiqlanadi</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-red">⛔</div><div><h2>To'xtash MUTLOQ taqiqlangan joylar</h2><small>0 metr — hech qanday istisno yo'q</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-no">🌉</div><div class="txt"><p>Ko'priklar, yo'l o'tkazgichlar, estakadalar</p><div class="note">Agar shu yo'nalishda bo'laklar soni 3 tadan kam bo'lsa — hamda ularning ostida</div></div></div>
+    <div class="card"><div class="sign-no">🚇</div><div class="txt"><p>Tunnellarda</p><div class="note">Har qanday holatda</div></div></div>
+    <div class="card"><div class="sign-no">🚂</div><div class="txt"><p>Temir yo'l kesishmalarida</p><div class="note">Har qanday holatda</div></div></div>
+    <div class="card"><div class="sign-no">🚋</div><div class="txt"><p>Tramvay yo'llarida</p><div class="note">Yoki ularga yaqin (tramvayga xalaqit bersa)</div></div></div>
+    <div class="card"><div class="sign-no">🚴</div><div class="txt"><p>Velosiped yo'lkalarida</p><div class="note">Har qanday holatda</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-yellow">🅿️</div><div><h2>To'xtab turish (parking) taqiqlanadi</h2><small>Qo'shimcha holatlar</small></div></div>
+  <div class="rules">
+    <div class="rule"><span class="ico">🚫</span><p><b>"To'xtash taqiqlangan"</b> belgisi bor joyda.</p></div>
+    <div class="rule"><span class="ico">🚂</span><p>Temir yo'l kesishmalariga <b>50 metrdan yaqinroq</b> masofada.</p></div>
+    <div class="rule"><span class="ico">🛣️</span><p>Aholi punktlaridan tashqarida — <b>"Asosiy yo'l"</b> belgisi bilan belgilangan yo'llarning qatnov qismida.</p></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-green">⛰️</div><div><h2>Qiyalikda to'xtab turish tormozi</h2><small>Harakatsiz holatda ushlab turishi shart bo'lgan qiyalik</small></div></div>
+  <div class="slopes">
+    <div class="slope">
+      <div class="hill"><svg viewBox="0 0 150 64"><polygon points="0,60 150,60 150,12" fill="#DFF2E7"/><line x1="0" y1="60" x2="150" y2="12" stroke="#00843D" stroke-width="3"/><text x="118" y="46" font-size="22">🚗</text></svg></div>
+      <div class="pct">≥25%</div>
+      <h3>M toifasi</h3>
+      <p>To'liq jihozlangan yengil avtomobillar va avtobuslar</p>
+    </div>
+    <div class="slope">
+      <div class="hill"><svg viewBox="0 0 150 64"><polygon points="0,60 150,60 150,4" fill="#FFF4CC"/><line x1="0" y1="60" x2="150" y2="4" stroke="#E8A800" stroke-width="3"/><text x="114" y="42" font-size="22">🚚</text></svg></div>
+      <div class="pct">≥31%</div>
+      <h3>N toifasi</h3>
+      <p>To'liq jihozlangan yuk avtomobillari va avtopoyezdlar</p>
+    </div>
+    <div class="slope">
+      <div class="hill"><svg viewBox="0 0 150 64"><polygon points="0,60 150,60 150,28" fill="#E0ECFB"/><line x1="0" y1="60" x2="150" y2="28" stroke="#0057B8" stroke-width="3"/><text x="116" y="52" font-size="22">🚛</text></svg></div>
+      <div class="pct">≥16%</div>
+      <h3>To'liq jihozlangan TV</h3>
+      <p>To'liq jihozlangan holatdagi transport vositalari</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ O'LCHAMLAR / YUK ============ -->
+<section class="panel" id="p-size">
+
+  <div class="sec-title"><div class="badge b-blue">📦</div><div><h2>Ruxsat etilgan maksimal o'lchamlar</h2><small>Transport vositasining gabaritlari</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">4</span><span class="u">metr</span></div><div class="txt"><p>Maksimal balandlik</p><div class="note">Yo'l sathidan hisoblangandagi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">2.55</span><span class="u">metr</span></div><div class="txt"><p>Maksimal kenglik</p><div class="note">Umumiy — barcha transport uchun</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">2.6</span><span class="u">metr</span></div><div class="txt"><p>Izotermik kuzov kengligi</p><div class="note">Muzlatgichli kuzovlar uchun</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">12</span><span class="u">metr</span></div><div class="txt"><p>Yakka avtomobil uzunligi</p><div class="note">Maksimal uzunlik</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">18.75</span><span class="u">metr</span></div><div class="txt"><p>Bo'g'inli (garmoshka) avtobuslar</p><div class="note">Maksimal uzunligi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">20</span><span class="u">metr</span></div><div class="txt"><p>Tirkamali avtopoyezdlar</p><div class="note">Maksimal uzunligi</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-yellow">🏗️</div><div><h2>Yuk tashish: masofalar va talablar</h2><small>Yuk qachon "xavfli" yoki "katta o'lchamli" hisoblanadi</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-warn"><span>0.4 m</span></div><div class="txt"><p>Yonga chiqish</p><div class="note">Yuk avtomobil chirog'ining chetidan yonga 40 sm dan ortiq chiqsa — "Katta o'lchamli yuk" belgisi shart</div></div></div>
+    <div class="card"><div class="sign-warn"><span>1 m</span></div><div class="txt"><p>Old / orqadan chiqish</p><div class="note">Yuk oldi yoki orqadan 1 metrdan ortiq chiqsa — belgi qo'yish shart</div></div></div>
+    <div class="card"><div class="sign-warn"><span>2 m</span></div><div class="txt"><p>YHXBB ruxsatnomasi</p><div class="note">Yuk orqadan 2 metrdan ko'p chiqib tursa — maxsus ruxsatnoma olinadi</div></div></div>
+    <div class="card"><div class="sign-no">⚖️</div><div class="txt"><p>O'q bo'yicha og'irlik</p><div class="note">Yuk o'qqa tushadigan og'irlik me'yoridan oshmasligi shart — aks holda yo'l qoplamasiga zarar yetadi</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-green">🪢</div><div><h2>Shatakka olish (buksir)</h2><small>Buzilgan transportni tortib ketish qoidalari</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">4–6</span><span class="u">metr</span></div><div class="txt"><p>Egiluvchan (arqonli) bog'lam</p><div class="note">Bog'lamda kamida 2 ta qizil-oq yo'lli bayroqcha bo'lishi shart</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">≤4</span><span class="u">metr</span></div><div class="txt"><p>Qattiq (temir) bog'lam</p><div class="note">Maksimal uzunligi</div></div></div>
+    <div class="card"><div class="sign-no">❄️</div><div class="txt"><p>Muzlamada taqiq</p><div class="note">Muzlamada egiluvchan bog'lam bilan shatakka olish mutloq taqiqlanadi</div></div></div>
+  </div>
+</section>
+
+<!-- ============ ODAM TASHISH / TEXNIK ============ -->
+<section class="panel" id="p-people">
+
+  <div class="sec-title"><div class="badge b-red">👥</div><div><h2>Odam tashish: xavfsizlik raqamlari</h2><small>Yo'lovchi tashishdagi eng muhim cheklovlar</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">3</span><span class="u">yil</span></div><div class="txt"><p>Haydovchi staji</p><div class="note">Yuk avtomobili kuzovida odam tashish uchun "C" toifasida kamida 3 yillik staj kerak</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">8+</span><span class="u">kishi</span></div><div class="txt"><p>C va D toifalari shart</p><div class="note">Kuzovda 8 tadan ko'p odam tashilsa, haydovchida ikkala toifa bo'lishi shart</div></div></div>
+    <div class="card"><div class="sign-no">🧒</div><div class="txt"><p>12 yoshgacha taqiq</p><div class="note">Mototsikl orqasida va yengil mashina oldi o'rindig'ida (bolalar o'rindig'isiz) tashish taqiqlanadi</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">30–50</span><span class="u">sm</span></div><div class="txt"><p>Kuzovdagi o'rindiqlar</p><div class="note">Poldan 30–50 sm balandlikda, bort chetidan kamida 30 sm pastda bo'lishi shart</div></div></div>
+    <div class="card"><div class="sign-speed">60</div><div class="txt"><p>Maksimal tezlik</p><div class="note">Kuzovda odam tashiyotgan yuk avtomobili uchun</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-blue">🎡</div><div><h2>Rulning yo'l qo'yilgan lyufti</h2><small>Rul chambaragining bo'sh yurishi (gradusda)</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">10°</span></div><div class="txt"><p>M1 toifasi</p><div class="note">Yengil avtomobillar</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">20°</span></div><div class="txt"><p>M2 / M3 / N1</p><div class="note">Avtobuslar va yengil yuk mashinalari</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">25°</span></div><div class="txt"><p>N2 / N3</p><div class="note">Og'ir yuk avtomobillari</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-yellow">🛞</div><div><h2>Shina protektori qoldiq balandligi</h2><small>Naqshlarning minimal ruxsat etilgan chuqurligi</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-info"><span class="v">1.6</span><span class="u">mm</span></div><div class="txt"><p>M1 / N1 / O1 / O2</p><div class="note">Yengil avtomobillar va yengil tirkamalar</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">1</span><span class="u">mm</span></div><div class="txt"><p>N2 / N3 / O3 / O4</p><div class="note">Og'ir yuk mashinalari va og'ir tirkamalar</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">2</span><span class="u">mm</span></div><div class="txt"><p>M2 / M3</p><div class="note">Avtobuslar</div></div></div>
+    <div class="card"><div class="sign-info"><span class="v">0.8</span><span class="u">mm</span></div><div class="txt"><p>Mototsikl</p><div class="note">Mototsikllar uchun</div></div></div>
+  </div>
+</section>
+
+<!-- ============ TIBBIY ============ -->
+<section class="panel" id="p-med">
+
+  <div class="sec-title"><div class="badge b-red">❤️</div><div><h2>Reanimatsiya — o'pka-yurak massaji</h2><small>Birinchi tibbiy yordam asoslari</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-med">30:2</div><div class="txt"><p>Nisbat</p><div class="note">30 marta ko'krak qafasini bosish va 2 marta sun'iy nafas berish</div></div></div>
+    <div class="card"><div class="sign-med">5–6<br>sm</div><div class="txt"><p>Bosish chuqurligi</p><div class="note">Kattalarda ko'krak qafasi 5–6 sm pastga bosilishi kerak</div></div></div>
+    <div class="card"><div class="sign-med">1<br>son.</div><div class="txt"><p>Havo yuborish</p><div class="note">Har bir nafas chiqarish 1 soniya davom etishi lozim</div></div></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-red">🩸</div><div><h2>Qon ketishini to'xtatish</h2><small>Jgut qo'llash qoidalari</small></div></div>
+  <div class="rules">
+    <div class="rule"><span class="ico">🔴</span><p><b>Arterial qon</b> — och qizil, favvoradek otiladi. <b>Venoz qon</b> — to'q qizil, sekin oqadi.</p></div>
+    <div class="rule"><span class="ico">🩹</span><p><b>Jgut yaradan yuqoriga</b> (yurakka yaqinroq) bog'lanadi.</p></div>
+    <div class="rule"><span class="ico">⏱️</span><p>Maksimal muddat: <b>yozda — 1 soat, qishda — 30 daqiqa</b>.</p></div>
+    <div class="rule"><span class="ico">📝</span><p>Jgut ostiga <b>albatta vaqti yozilgan qog'oz</b> qo'yilishi shart!</p></div>
+    <div class="rule"><span class="ico">🤲</span><p><b>Bosib turuvchi bog'lam:</b> yarani ustidan toza doka bilan mahkam boylanadi.</p></div>
+    <div class="rule"><span class="ico">👃</span><p><b>Burun qonaganda:</b> boshingizni <b>oldinga egasiz</b> (orqaga emas!).</p></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-green">🦴</div><div><h2>Suyak sinishi va jarohatlar</h2><small>Asosiy maqsad — harakatsizlantirish</small></div></div>
+  <div class="rules">
+    <div class="rule"><span class="ico">🩼</span><p><b>Shina (tayanch):</b> sinish nuqtasidan yuqoridagi va pastdagi <b>2 ta bo'g'im</b> harakatsizlantirilishi shart.</p></div>
+    <div class="rule"><span class="ico">⛔</span><p><b>Ochiq sinish:</b> suyakni o'rniga solishga urinmang! Faqat yara atrofini dezinfeksiya qiling va bog'lang.</p></div>
+    <div class="rule"><span class="ico">🧊</span><p><b>Lat yeyish:</b> birinchi yordam — sovuq kompres (muz) bosish.</p></div>
+  </div>
+
+  <div class="sec-title"><div class="badge b-yellow">🔥</div><div><h2>Kuyish va hushdan ketish</h2><small>Nima qilish mumkin va mumkin emas</small></div></div>
+  <div class="grid">
+    <div class="card"><div class="sign-med">15–20<br>daq.</div><div class="txt"><p>Kuyganda</p><div class="note">Sovuq suv oqimi ostida tutish</div></div></div>
+    <div class="card"><div class="sign-no">🧴</div><div class="txt"><p>Mutloq taqiq!</p><div class="note">Kuygan joyga yog', krem yoki spirt surtish mumkin emas</div></div></div>
+    <div class="card"><div class="sign-med">30<br>sm</div><div class="txt"><p>Hushdan ketganda</p><div class="note">Oyoqlarni bosh darajasidan 30 sm yuqoriga ko'tarib yotqizish (miyaga qon borishi uchun)</div></div></div>
+    <div class="card"><div class="sign-med">💨</div><div class="txt"><p>Navshadil spirti</p><div class="note">Paxtaga shimdirib burunga yaqinlashtirish</div></div></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="panel" id="p-quiz">
+  <div class="sec-title"><div class="badge b-yellow">🎯</div><div><h2>Test rejimi — o'zingizni sinang!</h2><small>Kartani bosing — javob ochiladi. Barcha bo'limlardan tasodifiy savollar</small></div></div>
+  <div class="quizwrap">
+    <div class="flash" id="flash">
+      <div class="inner">
+        <div class="face front">
+          <span class="catlbl" id="q-cat">Tezlik</span>
+          <div class="q" id="q-text">Savol yuklanmoqda...</div>
+          <span class="tap">👆 Javobni ko'rish uchun bosing</span>
+        </div>
+        <div class="face back">
+          <span class="catlbl" id="a-cat">Javob</span>
+          <div class="a" id="a-text"></div>
+          <div class="a-note" id="a-note"></div>
+          <span class="tap">👆 Savolga qaytish uchun bosing</span>
+        </div>
+      </div>
+    </div>
+    <div class="quizbtns">
+      <button class="btn btn-g" id="btn-know">✅ Bilaman</button>
+      <button class="btn btn-b" id="btn-next">➡️ Keyingi savol</button>
+      <button class="btn btn-y" id="btn-shuffle">🔀 Aralashtirish</button>
+    </div>
+    <div class="progressbar"><div class="p" id="prog"></div></div>
+    <div class="quizcount" id="qcount"></div>
+  </div>
+</section>
+
+<div class="noresult" id="noresult">😕 Hech narsa topilmadi. Boshqa so'z bilan qidirib ko'ring.</div>
+
+</main>
+
+<div class="modal-ov" id="modal-ov">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="m-close" id="m-close" aria-label="Yopish">✕</button>
+    <span class="m-cat" id="m-cat">Tibbiy yordam</span>
+    <h3 id="m-title"></h3>
+    <div class="m-ill" id="m-ill"></div>
+    <p class="m-desc" id="m-desc"></p>
+  </div>
+</div>
+
+<footer>
+  <b>Imtihon uchun "MUHIM" raqamlar</b> — o'quv varaqlaridan tayyorlangan interaktiv qo'llanma.<br>
+  Har kuni 10 daqiqa takrorlang — imtihon oson bo'ladi! 🚗💨
+</footer>
+
+<script>
+/* ===== TABS ===== */
+const tabs=document.querySelectorAll('.tab');
+const panels=document.querySelectorAll('.panel');
+const searchwrap=document.getElementById('searchwrap');
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  panels.forEach(p=>p.classList.remove('show'));
+  document.getElementById(t.dataset.panel).classList.add('show');
+  searchwrap.style.display = t.dataset.panel==='p-quiz' ? 'none' : '';
+  document.getElementById('search').value='';
+  clearSearch();
+  revealCards();
+  if(t.dataset.panel==='p-dist') animateBrakes();
+  /* header avtomatik yashirinadi — nav tepaga chiqadi */
+  document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});
+}));
+
+/* ===== SCROLL REVEAL ===== */
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target);}});
+},{threshold:.08});
+function revealCards(){
+  document.querySelectorAll('.panel.show .card:not(.vis)').forEach(c=>io.observe(c));
+}
+revealCards();
+
+/* ===== BRAKING BARS ===== */
+let brakesDone=false;
+function animateBrakes(){
+  if(brakesDone)return;
+  setTimeout(()=>{
+    document.querySelectorAll('#brakes .fill').forEach(f=>f.style.width=f.dataset.w+'%');
+  },250);
+  brakesDone=true;
+}
+
+/* ===== SEARCH ===== */
+const searchInput=document.getElementById('search');
+const noresult=document.getElementById('noresult');
+function clearSearch(){
+  document.querySelectorAll('.card,.rule,.slope,.brakes,.slopes,.rules,.sec-title,.grid').forEach(el=>el.classList.remove('hidden-by-search'));
+  noresult.classList.remove('show');
+}
+searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.trim().toLowerCase();
+  const panel=document.querySelector('.panel.show');
+  if(!q){clearSearch();return;}
+  let found=0;
+  panel.querySelectorAll('.card,.rule,.slope').forEach(el=>{
+    const hit=el.textContent.toLowerCase().includes(q);
+    el.classList.toggle('hidden-by-search',!hit);
+    if(hit){found++;el.classList.add('vis');}
+  });
+  /* hide empty section titles & containers */
+  panel.querySelectorAll('.sec-title').forEach(st=>{
+    let sib=st.nextElementSibling;
+    let any=false;
+    if(sib){
+      const items=sib.querySelectorAll('.card,.rule,.slope');
+      items.forEach(i=>{if(!i.classList.contains('hidden-by-search'))any=true;});
+      if(items.length===0) any=sib.textContent.toLowerCase().includes(q);
+      sib.classList.toggle('hidden-by-search',!any);
+    }
+    st.classList.toggle('hidden-by-search',!any);
+  });
+  noresult.classList.toggle('show',found===0);
+});
+
+/* ===== QUIZ ===== */
+const QUIZ=[
+ {c:'Tezlik',q:'Turar joy dahalari va hovlilar ichida maksimal tezlik?',a:'20 km/soat',n:'Uylar orasidagi ichki yo\'llarda'},
+ {c:'Tezlik',q:'Maktab va bog\'chalar atrofida maksimal tezlik?',a:'30 km/soat',n:'Tegishli belgilar o\'rnatilgan bo\'lsa'},
+ {c:'Tezlik',q:'Toshkent, Nukus va viloyat markazlarida tezlik?',a:'60 km/soat',n:'Shahar markazlari'},
+ {c:'Tezlik',q:'Qishloq va tuman yo\'llarida (boshqa aholi punktlari) tezlik?',a:'70 km/soat',n:''},
+ {c:'Tezlik',q:'Aholi punktidan tashqarida yengil avtomobil tezligi?',a:'100 km/soat',n:'Va 3,5 t gacha yuk mashinalari'},
+ {c:'Tezlik',q:'Shaharlararo avtobus va mikroavtobuslar tezligi?',a:'90 km/soat',n:''},
+ {c:'Tezlik',q:'Mototsikl va 3,5 t dan og\'ir yuk avtomobillari (trassada)?',a:'80 km/soat',n:''},
+ {c:'Tezlik',q:'Tirkamali yuk avtomobillari tezligi?',a:'70 km/soat',n:''},
+ {c:'Tezlik',q:'Tirkamali yengil avtomobil tezligi?',a:'80 km/soat',n:''},
+ {c:'Tezlik',q:'Kuzovda (yukxonada) odam bo\'lganda tezlik?',a:'60 km/soat',n:'Har qanday yo\'lda'},
+ {c:'Tezlik',q:'Bolalar guruhi tashilayotganda tezlik?',a:'60 km/soat',n:'Tashkiliy tashish'},
+ {c:'Tezlik',q:'Shatakka olish (buksirovka) vaqtida tezlik?',a:'50 km/soat',n:''},
+ {c:'Tezlik',q:'Xavfli va juda og\'ir yuklar uchun tezlik qanday belgilanadi?',a:'Kelishilgan',n:'DYHXX ruxsati bilan'},
+ {c:'Tormoz',q:'108 km/soat tezlikda to\'xtash (tormoz) masofasi?',a:'30 metr',n:''},
+ {c:'Tormoz',q:'90 km/soat tezlikda to\'xtash masofasi?',a:'25 metr',n:''},
+ {c:'Tormoz',q:'72 km/soat tezlikda to\'xtash masofasi?',a:'20 metr',n:''},
+ {c:'Masofa',q:'Temir yo\'l kesishmasigacha quvib o\'tish taqiqlangan masofa?',a:'100 metr',n:''},
+ {c:'Masofa',q:'Temir yo\'l kesishmasigacha to\'xtab turish taqiqlangan masofa?',a:'50 metr',n:''},
+ {c:'Masofa',q:'Aholi punktidan TASHQARIDA ogohlantirish belgilari qancha masofada o\'rnatiladi?',a:'150–300 metr',n:''},
+ {c:'Masofa',q:'Aholi punktida ogohlantirish belgilari qancha masofada o\'rnatiladi?',a:'50–100 metr',n:''},
+ {c:'Masofa',q:'Maktab va bog\'cha atrofida tezlik cheklangan hudud masofasi?',a:'300 metr',n:''},
+ {c:'Masofa',q:'Shatakka olishda ulangan transportlarning umumiy uzunligi?',a:'20 metr',n:''},
+ {c:'Masofa',q:'Egiluvchan ulagich (tros) uzunligi?',a:'4–6 metr',n:'Kamida 2 ta bayroqcha bilan'},
+ {c:'Masofa',q:'Qattiq (temir) ulagich uzunligi?',a:'4 metrgacha',n:''},
+ {c:'To\'xtash',q:'To\'xtagan transport va yaxlit chiziq orasida kamida qancha joy qolishi kerak?',a:'3 metr',n:'Kam bo\'lsa — to\'xtash taqiqlanadi'},
+ {c:'To\'xtash',q:'Piyodalar o\'tish joyidan oldin qancha masofada to\'xtash taqiqlanadi?',a:'10 metr',n:''},
+ {c:'To\'xtash',q:'Bekat ko\'rsatkichidan oldin va keyin qancha masofada to\'xtash taqiqlanadi?',a:'15 metr',n:'Yo\'lovchi tushirish mustasno'},
+ {c:'To\'xtash',q:'Chorrahada kesishayotgan qatnov qismi chetidan qancha masofada to\'xtash mumkin emas?',a:'30 metr',n:''},
+ {c:'To\'xtash',q:'Yo\'l ko\'rinishi qancha metrdan kam joylarda to\'xtash taqiqlanadi?',a:'100 metr',n:'Tepaliklar, xavfli burilishlar'},
+ {c:'To\'xtash',q:'M toifasi uchun to\'xtab turish tormozi qancha qiyalikda ushlab turishi kerak?',a:'≥ 25%',n:'Yengil avto va avtobuslar'},
+ {c:'To\'xtash',q:'N toifasi uchun to\'xtab turish tormozi qiyaligi?',a:'≥ 31%',n:'Yuk avtomobillari va avtopoyezdlar'},
+ {c:'To\'xtash',q:'To\'liq jihozlangan transport vositalari uchun qiyalik?',a:'≥ 16%',n:''},
+ {c:'O\'lcham',q:'Transportning maksimal balandligi (yo\'l sathidan)?',a:'4 metr',n:''},
+ {c:'O\'lcham',q:'Transportning maksimal kengligi (umumiy)?',a:'2,55 metr',n:''},
+ {c:'O\'lcham',q:'Izotermik (muzlatgichli) kuzov uchun kenglik?',a:'2,6 metr',n:''},
+ {c:'O\'lcham',q:'Yakka avtomobilning maksimal uzunligi?',a:'12 metr',n:''},
+ {c:'O\'lcham',q:'Bo\'g\'inli (garmoshka) avtobus uzunligi?',a:'18,75 metr',n:''},
+ {c:'O\'lcham',q:'Tirkamali avtopoyezd uzunligi?',a:'20 metr',n:''},
+ {c:'Yuk',q:'Yuk yonga qancha chiqsa "Katta o\'lchamli yuk" belgisi shart?',a:'40 sm dan ortiq',n:'Chiroq chetidan yonga'},
+ {c:'Yuk',q:'Yuk old/orqadan qancha chiqsa belgi qo\'yish shart?',a:'1 metrdan ortiq',n:''},
+ {c:'Yuk',q:'Yuk orqadan qancha chiqsa YHXBB ruxsatnomasi kerak?',a:'2 metrdan ko\'p',n:''},
+ {c:'Odam tashish',q:'Kuzovda odam tashish uchun "C" toifasida qancha staj kerak?',a:'3 yil',n:''},
+ {c:'Odam tashish',q:'Kuzovda 8 tadan ko\'p odam tashilsa qanday toifalar kerak?',a:'C va D',n:''},
+ {c:'Odam tashish',q:'Necha yoshgacha bolani mototsikl orqasida tashish taqiqlanadi?',a:'12 yosh',n:'Va yengil mashina oldi o\'rindig\'ida (bolalar o\'rindig\'isiz)'},
+ {c:'Odam tashish',q:'Kuzovdagi o\'rindiqlar poldan qancha balandlikda bo\'lishi kerak?',a:'30–50 sm',n:'Bort chetidan kamida 30 sm pastda'},
+ {c:'Odam tashish',q:'Kuzovda odam tashiyotgan yuk avtomobilining maksimal tezligi?',a:'60 km/soat',n:''},
+ {c:'Texnik',q:'M1 toifasi uchun rul lyufti?',a:'10°',n:'Yengil avtomobillar'},
+ {c:'Texnik',q:'M2/M3/N1 uchun rul lyufti?',a:'20°',n:''},
+ {c:'Texnik',q:'N2/N3 uchun rul lyufti?',a:'25°',n:''},
+ {c:'Texnik',q:'Yengil avto (M1) shina protektorining minimal chuqurligi?',a:'1,6 mm',n:'M1/N1/O1/O2'},
+ {c:'Texnik',q:'Og\'ir yuk mashinalari (N2/N3) protektori?',a:'1 mm',n:''},
+ {c:'Texnik',q:'Avtobuslar (M2/M3) protektori?',a:'2 mm',n:''},
+ {c:'Texnik',q:'Mototsikl protektorining minimal chuqurligi?',a:'0,8 mm',n:''},
+ {c:'Tibbiy',q:'Reanimatsiyada bosish va nafas berish nisbati?',a:'30 : 2',n:'30 marta bosish, 2 marta nafas'},
+ {c:'Tibbiy',q:'Ko\'krak qafasini qancha chuqurlikda bosish kerak?',a:'5–6 sm',n:'Kattalarda'},
+ {c:'Tibbiy',q:'Har bir sun\'iy nafas qancha davom etishi kerak?',a:'1 soniya',n:''},
+ {c:'Tibbiy',q:'Jgut yozda maksimal qancha vaqt turishi mumkin?',a:'1 soat',n:'Qishda — 30 daqiqa'},
+ {c:'Tibbiy',q:'Jgut qishda maksimal qancha vaqt turishi mumkin?',a:'30 daqiqa',n:'Yozda — 1 soat'},
+ {c:'Tibbiy',q:'Jgut qayerga bog\'lanadi?',a:'Yaradan yuqoriga',n:'Yurakka yaqinroq. Ostiga vaqt yozilgan qog\'oz shart!'},
+ {c:'Tibbiy',q:'Burun qonaganda boshni qaysi tomonga egish kerak?',a:'Oldinga',n:'Orqaga emas!'},
+ {c:'Tibbiy',q:'Shina qo\'yishda nechta bo\'g\'im harakatsizlantiriladi?',a:'2 ta bo\'g\'im',n:'Sinish nuqtasidan yuqori va pastdagi'},
+ {c:'Tibbiy',q:'Kuyganda qancha vaqt sovuq suv ostida tutish kerak?',a:'15–20 daqiqa',n:'Yog\', krem, spirt surtish taqiqlanadi!'},
+ {c:'Tibbiy',q:'Hushdan ketganda oyoqlarni qancha ko\'tarish kerak?',a:'30 sm',n:'Bosh darajasidan yuqoriga — miyaga qon borishi uchun'},
+ {c:'Tibbiy',q:'Arterial qon qanday ko\'rinishda oqadi?',a:'Och qizil, favvoradek',n:'Venoz — to\'q qizil, sekin oqadi'}
+];
+let order=[],idx=0,known=0;
+const flash=document.getElementById('flash');
+function shuffle(){
+  order=QUIZ.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  idx=0;known=0;showQ();
+}
+function showQ(){
+  flash.classList.remove('flipped');
+  const item=QUIZ[order[idx]];
+  setTimeout(()=>{
+    document.getElementById('q-cat').textContent=item.c;
+    document.getElementById('q-text').textContent=item.q;
+    document.getElementById('a-cat').textContent=item.c;
+    document.getElementById('a-text').textContent=item.a;
+    document.getElementById('a-note').textContent=item.n;
+  },flash.classList.contains('flipped')?300:0);
+  document.getElementById('qcount').textContent=`Savol ${idx+1} / ${QUIZ.length} · ✅ Bilganlar: ${known}`;
+  document.getElementById('prog').style.width=((idx)/QUIZ.length*100)+'%';
+}
+function next(){idx=(idx+1)%order.length;showQ();}
+flash.addEventListener('click',()=>flash.classList.toggle('flipped'));
+document.getElementById('btn-next').addEventListener('click',next);
+document.getElementById('btn-know').addEventListener('click',()=>{known++;next();});
+document.getElementById('btn-shuffle').addEventListener('click',shuffle);
+shuffle();
+
+/* ============================================================
+   TIBBIY YORDAM — RASMLI MODAL (barcha rasmlar original SVG)
+   ============================================================ */
+const P={skin:'#F2C29B',blue:'#0057B8',red:'#E0301E',green:'#00843D',yellow:'#FFC700',ink:'#1B2130',line:'#DCE4F0',light:'#EAF1FB'};
+function svgWrap(inner){return `<svg viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg" font-family="Manrope,sans-serif">${inner}</svg>`;}
+function noCircle(cx,cy,r){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${P.red}" stroke-width="7"/><line x1="${cx-r*0.7}" y1="${cy-r*0.7}" x2="${cx+r*0.7}" y2="${cy+r*0.7}" stroke="${P.red}" stroke-width="7"/>`;}
+const ILL={
+cpr:{t:'Yurak massaji — 30:2',d:'Qattiq yuzaga yotqizing. Ko\'krak qafasi markazini 30 marta bosing, so\'ng 2 marta sun\'iy nafas bering. Shu tsiklni takrorlang.',
+s:svgWrap(`<rect x="10" y="150" width="320" height="8" rx="4" fill="${P.line}"/>
+<circle cx="55" cy="132" r="18" fill="${P.skin}"/><rect x="76" y="120" width="140" height="26" rx="13" fill="${P.blue}"/><rect x="212" y="126" width="90" height="15" rx="7" fill="${P.ink}"/>
+<rect x="128" y="66" width="12" height="52" rx="6" fill="${P.skin}"/><rect x="146" y="66" width="12" height="52" rx="6" fill="${P.skin}"/>
+<ellipse cx="143" cy="120" rx="20" ry="9" fill="${P.skin}"/>
+<path d="M143 30 v22 m-9 -12 l9 12 l9 -12" stroke="${P.red}" stroke-width="6" fill="none" stroke-linecap="round"/>
+<text x="200" y="52" font-size="30" font-weight="800" fill="${P.red}">30×</text>
+<text x="272" y="52" font-size="30" font-weight="800" fill="${P.blue}">2×</text>
+<text x="200" y="72" font-size="12" font-weight="700" fill="${P.ink}">bosish</text>
+<text x="272" y="72" font-size="12" font-weight="700" fill="${P.ink}">nafas</text>`)},
+depth:{t:'Bosish chuqurligi — 5–6 sm',d:'Kattalarda ko\'krak qafasi har bosishda 5–6 santimetr pastga tushishi kerak. Qo\'llar tirsakda bukilmaydi.',
+s:svgWrap(`<rect x="60" y="90" width="220" height="60" rx="18" fill="${P.light}" stroke="${P.blue}" stroke-width="3"/>
+<rect x="150" y="46" width="14" height="44" rx="7" fill="${P.skin}"/><ellipse cx="157" cy="92" rx="22" ry="10" fill="${P.skin}"/>
+<path d="M157 12 v24 m-9 -12 l9 12 l9 -12" stroke="${P.red}" stroke-width="6" fill="none" stroke-linecap="round"/>
+<line x1="300" y1="90" x2="300" y2="150" stroke="${P.ink}" stroke-width="2"/>
+<line x1="292" y1="90" x2="308" y2="90" stroke="${P.ink}" stroke-width="2"/><line x1="292" y1="150" x2="308" y2="150" stroke="${P.ink}" stroke-width="2"/>
+<text x="316" y="112" font-size="16" font-weight="800" fill="${P.red}" writing-mode="tb">5–6 sm</text>
+<text x="70" y="126" font-size="14" font-weight="700" fill="${P.ink}">ko'krak qafasi</text>`)},
+breath:{t:'Sun\'iy nafas — 1 soniya',d:'Boshni orqaga engashtiring, burunni qisib, og\'izdan havo yuboring. Har bir nafas chiqarish 1 soniya davom etadi.',
+s:svgWrap(`<circle cx="90" cy="100" r="42" fill="${P.skin}"/><circle cx="76" cy="92" r="4" fill="${P.ink}"/>
+<path d="M120 108 q14 4 0 10" stroke="${P.ink}" stroke-width="3" fill="none"/>
+<path d="M150 106 q40 -18 80 -6" stroke="${P.blue}" stroke-width="5" fill="none" stroke-dasharray="10 8" stroke-linecap="round"/>
+<circle cx="265" cy="80" r="34" fill="none" stroke="${P.ink}" stroke-width="4"/>
+<line x1="265" y1="80" x2="265" y2="56" stroke="${P.red}" stroke-width="4" stroke-linecap="round"/>
+<line x1="265" y1="80" x2="282" y2="88" stroke="${P.ink}" stroke-width="4" stroke-linecap="round"/>
+<text x="238" y="146" font-size="18" font-weight="800" fill="${P.blue}">1 soniya</text>`)},
+blood:{t:'Qon turini aniqlash',d:'Arterial qon — och qizil, favvoradek (pulsatsiya bilan) otiladi. Venoz qon — to\'q qizil, sekin va bir tekis oqadi.',
+s:svgWrap(`<rect x="20" y="30" width="140" height="130" rx="16" fill="#FFF" stroke="${P.red}" stroke-width="3"/>
+<text x="90" y="56" font-size="14" font-weight="800" fill="${P.red}" text-anchor="middle">ARTERIAL</text>
+<path d="M60 130 q10 -50 20 -55 q12 -6 8 10 M75 130 q18 -40 30 -42 M90 130 q22 -28 40 -26" stroke="#FF4433" stroke-width="6" fill="none" stroke-linecap="round"/>
+<rect x="50" y="130" width="80" height="12" rx="6" fill="${P.skin}"/>
+<text x="90" y="160" font-size="11" font-weight="700" fill="${P.ink}" text-anchor="middle">favvoradek otiladi</text>
+<rect x="180" y="30" width="140" height="130" rx="16" fill="#FFF" stroke="#7A1020" stroke-width="3"/>
+<text x="250" y="56" font-size="14" font-weight="800" fill="#7A1020" text-anchor="middle">VENA</text>
+<path d="M250 76 q-8 16 0 26 q10 12 0 28" stroke="#8B1A2A" stroke-width="10" fill="none" stroke-linecap="round"/>
+<rect x="210" y="130" width="80" height="12" rx="6" fill="${P.skin}"/>
+<text x="250" y="160" font-size="11" font-weight="700" fill="${P.ink}" text-anchor="middle">sekin oqadi</text>`)},
+jgut:{t:'Jgut — yaradan YUQORIGA',d:'Jgut har doim yaradan yuqoriga, ya\'ni yurakka yaqinroq joyga bog\'lanadi. Yara ustiga emas!',
+s:svgWrap(`<rect x="70" y="40" width="52" height="130" rx="26" fill="${P.skin}"/>
+<circle cx="96" cy="146" r="12" fill="${P.red}"/><path d="M96 140 l4 8 h-8 z" fill="#FFF"/>
+<rect x="62" y="76" width="68" height="18" rx="6" fill="${P.ink}"/><rect x="88" y="70" width="16" height="30" rx="4" fill="${P.ink}"/>
+<path d="M170 86 h60 m-14 -10 l14 10 l-14 10" stroke="${P.green}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text x="176" y="70" font-size="14" font-weight="800" fill="${P.green}">JGUT — yuqorida</text>
+<path d="M170 150 h60 m-14 -10 l14 10 l-14 10" stroke="${P.red}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text x="176" y="136" font-size="14" font-weight="800" fill="${P.red}">YARA — pastda</text>
+<text x="96" y="28" font-size="12" font-weight="700" fill="${P.ink}" text-anchor="middle">yurakka yaqin ⬆</text>`)},
+jtime:{t:'Jgut muddati: yoz 1 soat, qish 30 daqiqa',d:'Yozda jgut maksimal 1 soat, qishda esa 30 daqiqa turishi mumkin. Muddat o\'tsa — bo\'shatib, biroz yuqoriroqqa qayta bog\'lanadi.',
+s:svgWrap(`<circle cx="95" cy="95" r="52" fill="#FFF" stroke="${P.yellow}" stroke-width="6"/>
+<line x1="95" y1="95" x2="95" y2="55" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/>
+<text x="95" y="170" font-size="15" font-weight="800" fill="${P.ink}" text-anchor="middle">☀️ Yoz — 1 soat</text>
+<circle cx="245" cy="95" r="52" fill="#FFF" stroke="${P.blue}" stroke-width="6"/>
+<line x1="245" y1="95" x2="245" y2="55" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/>
+<line x1="245" y1="95" x2="281" y2="95" stroke="${P.red}" stroke-width="5" stroke-linecap="round"/>
+<text x="245" y="170" font-size="15" font-weight="800" fill="${P.ink}" text-anchor="middle">❄️ Qish — 30 daqiqa</text>`)},
+jnote:{t:'Jgut ostiga vaqt yozilgan qog\'oz!',d:'Jgut ostiga bog\'langan vaqti aniq yozilgan qog\'oz qo\'yish SHART. Shifokorlar muddatni bilishi uchun.',
+s:svgWrap(`<rect x="60" y="50" width="52" height="110" rx="26" fill="${P.skin}"/>
+<rect x="52" y="82" width="68" height="18" rx="6" fill="${P.ink}"/>
+<rect x="140" y="60" width="120" height="80" rx="8" fill="#FFF" stroke="${P.ink}" stroke-width="3" transform="rotate(-4 200 100)"/>
+<text x="200" y="95" font-size="13" font-weight="700" fill="${P.ink}" text-anchor="middle" transform="rotate(-4 200 100)">Bog'langan vaqt:</text>
+<text x="200" y="122" font-size="22" font-weight="800" fill="${P.red}" text-anchor="middle" transform="rotate(-4 200 100)">14:35</text>
+<text x="290" y="105" font-size="34">✍️</text>`)},
+bandage:{t:'Bosib turuvchi bog\'lam',d:'Yara ustiga toza doka (steril salfetka) qo\'yib, ustidan bint bilan mahkam boylanadi va bosib turiladi.',
+s:svgWrap(`<rect x="80" y="90" width="180" height="46" rx="23" fill="${P.skin}"/>
+<rect x="140" y="78" width="60" height="70" rx="8" fill="#FFF" stroke="${P.blue}" stroke-width="3"/>
+<line x1="140" y1="96" x2="200" y2="96" stroke="${P.line}" stroke-width="2"/><line x1="140" y1="112" x2="200" y2="112" stroke="${P.line}" stroke-width="2"/><line x1="140" y1="128" x2="200" y2="128" stroke="${P.line}" stroke-width="2"/>
+<path d="M170 30 v30 m-9 -12 l9 12 l9 -12" stroke="${P.green}" stroke-width="6" fill="none" stroke-linecap="round"/>
+<text x="170" y="22" font-size="13" font-weight="800" fill="${P.green}" text-anchor="middle">mahkam bosing</text>
+<text x="170" y="168" font-size="13" font-weight="700" fill="${P.ink}" text-anchor="middle">toza doka + bint</text>`)},
+nose:{t:'Burun qonaganda — bosh OLDINGA',d:'Boshni oldinga egib, burun kataklarini 10 daqiqa qisib turing. Orqaga engashtirish mumkin emas — qon tomoqqa ketadi!',
+s:svgWrap(`<circle cx="90" cy="80" r="36" fill="${P.skin}" transform="rotate(18 90 80)"/>
+<rect x="76" y="110" width="30" height="50" rx="14" fill="${P.blue}"/>
+<circle cx="104" cy="72" r="4" fill="${P.ink}"/>
+<path d="M118 96 q4 14 -2 24" stroke="${P.red}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="116" cy="128" r="6" fill="${P.red}"/>
+<text x="90" y="178" font-size="15" font-weight="800" fill="${P.green}" text-anchor="middle">✅ Oldinga</text>
+<circle cx="252" cy="80" r="36" fill="${P.skin}" transform="rotate(-24 252 80)"/>
+<rect x="238" y="110" width="30" height="50" rx="14" fill="${P.blue}"/>
+${noCircle(252,88,58)}
+<text x="252" y="178" font-size="15" font-weight="800" fill="${P.red}" text-anchor="middle">❌ Orqaga emas!</text>`)},
+splint:{t:'Shina — 2 ta bo\'g\'im qotiriladi',d:'Shina (tayanch) sinish nuqtasidan yuqoridagi va pastdagi ikkala bo\'g\'imni harakatsizlantirishi shart.',
+s:svgWrap(`<rect x="50" y="88" width="240" height="34" rx="17" fill="${P.skin}"/>
+<rect x="40" y="70" width="260" height="12" rx="6" fill="#B07A3F"/><rect x="40" y="128" width="260" height="12" rx="6" fill="#B07A3F"/>
+<rect x="80" y="62" width="14" height="86" rx="5" fill="${P.line}" stroke="${P.ink}" stroke-width="2"/>
+<rect x="246" y="62" width="14" height="86" rx="5" fill="${P.line}" stroke="${P.ink}" stroke-width="2"/>
+<path d="M162 92 l8 12 l8 -12 M162 118 l8 -12 l8 12" stroke="${P.red}" stroke-width="4" fill="none"/>
+<circle cx="87" cy="105" r="26" fill="none" stroke="${P.green}" stroke-width="4" stroke-dasharray="6 5"/>
+<circle cx="253" cy="105" r="26" fill="none" stroke="${P.green}" stroke-width="4" stroke-dasharray="6 5"/>
+<text x="87" y="30" font-size="15" font-weight="800" fill="${P.green}" text-anchor="middle">1-bo'g'im</text>
+<text x="253" y="30" font-size="15" font-weight="800" fill="${P.green}" text-anchor="middle">2-bo'g'im</text>
+<text x="170" y="175" font-size="13" font-weight="700" fill="${P.red}" text-anchor="middle">⚡ sinish nuqtasi o'rtada</text>`)},
+openfr:{t:'Ochiq sinish — suyakka tegmang!',d:'Chiqib turgan suyakni o\'rniga solishga urinish MUMKIN EMAS. Faqat yara atrofini dezinfeksiya qilib, steril bog\'lam qo\'ying.',
+s:svgWrap(`<rect x="60" y="100" width="220" height="36" rx="18" fill="${P.skin}"/>
+<path d="M160 100 l10 -34 l14 8 l-8 26" fill="#FFF" stroke="${P.ink}" stroke-width="3"/>
+<circle cx="168" cy="102" r="14" fill="${P.red}" opacity=".7"/>
+<path d="M262 40 q-30 8 -52 34" stroke="${P.ink}" stroke-width="4" fill="none"/><circle cx="266" cy="38" r="12" fill="${P.skin}"/>
+${noCircle(196,72,54)}
+<text x="170" y="172" font-size="14" font-weight="800" fill="${P.red}" text-anchor="middle">Faqat atrofini tozalang va bog'lang</text>`)},
+ice:{t:'Lat yeyish — sovuq kompres',d:'Lat yegan joyga birinchi yordam — muz yoki sovuq kompres bosish. Shish va og\'riqni kamaytiradi.',
+s:svgWrap(`<rect x="70" y="100" width="200" height="40" rx="20" fill="${P.skin}"/>
+<ellipse cx="170" cy="118" rx="28" ry="14" fill="#B06BD4" opacity=".55"/>
+<rect x="130" y="46" width="80" height="48" rx="14" fill="#CFE8FF" stroke="${P.blue}" stroke-width="3"/>
+<text x="170" y="78" font-size="24" text-anchor="middle">❄️</text>
+<path d="M170 96 v-2" stroke="${P.blue}" stroke-width="2"/>
+<text x="170" y="170" font-size="14" font-weight="800" fill="${P.blue}" text-anchor="middle">muz — mato orqali bosing</text>`)},
+burn:{t:'Kuyish — 15–20 daqiqa sovuq suv',d:'Kuygan joyni darhol oqib turgan sovuq suv ostida 15–20 daqiqa tuting. Muz to\'g\'ridan-to\'g\'ri qo\'yilmaydi.',
+s:svgWrap(`<path d="M110 30 h70 q14 0 14 14 v10 h-26 v-8 h-58 z" fill="#9AA7BD"/>
+<path d="M160 56 q-3 30 0 60 M172 56 q3 30 0 60 M148 58 q-4 28 0 56" stroke="#4FA8E8" stroke-width="5" fill="none" stroke-linecap="round"/>
+<ellipse cx="160" cy="128" rx="46" ry="14" fill="${P.skin}"/>
+<ellipse cx="152" cy="124" rx="14" ry="8" fill="${P.red}" opacity=".6"/>
+<text x="252" y="90" font-size="26" font-weight="800" fill="${P.blue}">15–20</text>
+<text x="252" y="112" font-size="15" font-weight="700" fill="${P.ink}">daqiqa</text>
+<text x="160" y="172" font-size="13" font-weight="700" fill="${P.ink}" text-anchor="middle">oqar sovuq suv ostida</text>`)},
+nocream:{t:'Yog\', krem, spirt — TAQIQ!',d:'Kuygan joyga yog\', krem yoki spirt surtish mutloq mumkin emas — teri ostida issiqlikni ushlab qoladi va zarar kuchayadi.',
+s:svgWrap(`<rect x="120" y="60" width="44" height="80" rx="10" fill="${P.yellow}" stroke="${P.ink}" stroke-width="3"/>
+<rect x="130" y="44" width="24" height="18" rx="4" fill="${P.ink}"/>
+<text x="142" y="108" font-size="12" font-weight="800" text-anchor="middle" fill="${P.ink}">KREM</text>
+<rect x="180" y="66" width="36" height="74" rx="8" fill="#D9E4F5" stroke="${P.ink}" stroke-width="3"/>
+<text x="198" y="108" font-size="11" font-weight="800" text-anchor="middle" fill="${P.ink}">SPIRT</text>
+${noCircle(170,100,72)}
+<text x="170" y="182" font-size="14" font-weight="800" fill="${P.red}" text-anchor="middle">Mutloq mumkin emas!</text>`)},
+legs:{t:'Hushdan ketganda — oyoq 30 sm yuqorida',d:'Bemorni chalqancha yotqizib, oyoqlarini bosh darajasidan 30 sm yuqoriga ko\'taring — miyaga qon oqimi tiklanadi.',
+s:svgWrap(`<rect x="10" y="150" width="320" height="8" rx="4" fill="${P.line}"/>
+<circle cx="62" cy="136" r="17" fill="${P.skin}"/><rect x="82" y="126" width="120" height="24" rx="12" fill="${P.blue}"/>
+<rect x="196" y="104" width="94" height="14" rx="7" fill="${P.ink}" transform="rotate(-14 196 118)"/>
+<rect x="272" y="106" width="40" height="46" rx="6" fill="${P.yellow}" stroke="${P.ink}" stroke-width="3"/>
+<line x1="318" y1="150" x2="318" y2="102" stroke="${P.green}" stroke-width="3"/>
+<line x1="310" y1="102" x2="326" y2="102" stroke="${P.green}" stroke-width="3"/>
+<text x="322" y="86" font-size="15" font-weight="800" fill="${P.green}" text-anchor="end">30 sm ⬆</text>
+<text x="130" y="176" font-size="13" font-weight="700" fill="${P.ink}">miyaga qon borishi uchun</text>`)},
+ammonia:{t:'Navshadil spirti',d:'Navshadil spirtini paxtaga shimdirib, burunga YAQINLASHTIRING (tiqmasdan). O\'tkir hid hushga keltiradi.',
+s:svgWrap(`<rect x="80" y="60" width="50" height="80" rx="10" fill="#CFE8FF" stroke="${P.blue}" stroke-width="3"/>
+<rect x="92" y="44" width="26" height="18" rx="4" fill="${P.blue}"/>
+<text x="105" y="106" font-size="10" font-weight="800" text-anchor="middle" fill="${P.ink}">NH₃</text>
+<ellipse cx="185" cy="100" rx="20" ry="14" fill="#FFF" stroke="${P.ink}" stroke-width="2"/>
+<path d="M212 96 q14 -8 24 -2 M212 104 q14 8 24 2" stroke="${P.green}" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+<circle cx="272" cy="96" r="30" fill="${P.skin}"/><circle cx="262" cy="90" r="3.5" fill="${P.ink}"/>
+<text x="185" y="140" font-size="12" font-weight="700" fill="${P.ink}" text-anchor="middle">paxta</text>
+<text x="170" y="172" font-size="13" font-weight="800" fill="${P.green}" text-anchor="middle">burunga yaqinlashtiring, tiqmang</text>`)}
+};
+/* karta matni bo'yicha rasm tanlash */
+const MEDMAP=[
+ [/Nisbat|30 marta/,'cpr'],
+ [/chuqurligi|5–6 sm/,'depth'],
+ [/Havo yuborish|1 soniya davom/,'breath'],
+ [/Arterial qon|favvoradek/,'blood'],
+ [/Jgut yaradan/,'jgut'],
+ [/yozda — 1 soat|Maksimal muddat/,'jtime'],
+ [/vaqti yozilgan qog/,'jnote'],
+ [/Bosib turuvchi/,'bandage'],
+ [/Burun qonaganda/,'nose'],
+ [/Shina \(tayanch\)|2 ta bo'g'im/,'splint'],
+ [/Ochiq sinish|o'rniga solishga/,'openfr'],
+ [/Lat yeyish/,'ice'],
+ [/Sovuq suv oqimi|Kuyganda/,'burn'],
+ [/yog', krem yoki spirt|Mutloq taqiq/i,'nocream'],
+ [/Hushdan ketganda|30 sm yuqoriga/,'legs'],
+ [/Navshadil/,'ammonia']
+];
+const mov=document.getElementById('modal-ov');
+let currentIll=null;
+function openMed(key){
+  const it=ILL[key];if(!it)return;
+  currentIll=it;
+  document.getElementById('m-title').textContent=it.t;
+  document.getElementById('m-ill').innerHTML=it.s;
+  document.getElementById('m-desc').textContent=it.d;
+  mov.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMed(){mov.classList.remove('open');document.body.style.overflow='';}
+document.getElementById('m-close').addEventListener('click',closeMed);
+mov.addEventListener('click',e=>{if(e.target===mov)closeMed();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMed();});
+document.querySelectorAll('#p-med .card, #p-med .rule').forEach(el=>{
+  const hit=MEDMAP.find(m=>m[0].test(el.textContent));
+  if(!hit)return;
+  el.classList.add('has-ill');
+  el.addEventListener('click',()=>openMed(hit[1]));
+});
+</script>
+</body>
+</html>
