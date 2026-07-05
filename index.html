@@ -75,21 +75,45 @@ header{
 @keyframes roadmove{from{transform:translate(0,-50%)}to{transform:translate(-120px,-50%)}}
 @keyframes carbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
-/* ===== NAV TABS ===== */
+/* ===== NAV ===== */
 nav{
   position:sticky;top:0;z-index:50;background:var(--asphalt);
   box-shadow:0 4px 18px rgba(0,0,0,.25);
 }
-.tabs{max-width:1080px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
+.navbar{max-width:1080px;margin:0 auto;position:relative}
+.burger{display:none}
+.tabs{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;padding:10px 12px}
 .tab{
-  flex:0 0 auto;background:transparent;border:1.5px solid transparent;color:#AAB4CC;
-  font-family:'Manrope';font-weight:700;font-size:.86rem;padding:9px 15px;border-radius:12px;
-  cursor:pointer;white-space:nowrap;transition:all .22s ease;display:flex;align-items:center;gap:7px;
+  flex:0 1 auto;background:transparent;border:1.5px solid rgba(255,255,255,.14);color:#AAB4CC;
+  font-family:'Manrope';font-weight:700;font-size:.84rem;padding:9px 13px;border-radius:12px;
+  cursor:pointer;white-space:nowrap;transition:all .22s ease;display:flex;align-items:center;gap:6px;
 }
 .tab:hover{color:#fff;background:rgba(255,255,255,.08)}
 .tab.active{background:var(--sign-yellow);color:var(--asphalt);border-color:var(--sign-yellow)}
 .tab .ico{font-size:1.05rem}
+/* --- Telefon: hamburger menyu --- */
+@media(max-width:760px){
+  .burger{
+    display:flex;align-items:center;gap:12px;width:100%;
+    background:transparent;border:0;color:#fff;cursor:pointer;
+    font-family:'Manrope';font-weight:800;font-size:.98rem;padding:15px 18px;text-align:left;
+  }
+  .burger .b-ico{
+    font-size:1.25rem;color:var(--asphalt);background:var(--sign-yellow);
+    width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .burger .b-arrow{margin-left:auto;transition:transform .25s ease;color:var(--sign-yellow);font-size:.9rem}
+  .navbar.open .burger .b-arrow{transform:rotate(180deg)}
+  .tabs{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    flex-direction:column;flex-wrap:nowrap;gap:5px;padding:8px 12px 14px;
+    background:var(--asphalt);border-radius:0 0 20px 20px;
+    box-shadow:0 20px 34px rgba(0,0,0,.4);
+  }
+  .navbar.open .tabs{display:flex;animation:fadein .22s ease}
+  .tab{width:100%;justify-content:flex-start;font-size:.95rem;padding:13px 15px}
+}
 
 /* ===== SEARCH ===== */
 .searchwrap{max-width:1080px;margin:26px auto 0;padding:0 20px}
@@ -339,14 +363,21 @@ footer b{color:var(--sign-yellow)}
 </header>
 
 <nav>
-  <div class="tabs" id="tabs">
-    <button class="tab active" data-panel="p-speed"><span class="ico">🚗</span>Tezlik</button>
-    <button class="tab" data-panel="p-dist"><span class="ico">📏</span>Masofa va tormoz</button>
-    <button class="tab" data-panel="p-stop"><span class="ico">🅿️</span>To'xtash</button>
-    <button class="tab" data-panel="p-size"><span class="ico">🚛</span>O'lchamlar va yuk</button>
-    <button class="tab" data-panel="p-people"><span class="ico">👥</span>Odam tashish va texnik</button>
-    <button class="tab" data-panel="p-med"><span class="ico">🩺</span>Tibbiy yordam</button>
-    <button class="tab" data-panel="p-quiz"><span class="ico">🎯</span>Test rejimi</button>
+  <div class="navbar" id="navbar">
+    <button class="burger" id="burger" aria-label="Bo'limlar menyusi">
+      <span class="b-ico">☰</span>
+      <span id="burger-label">🚗 Tezlik</span>
+      <span class="b-arrow">▼</span>
+    </button>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-panel="p-speed"><span class="ico">🚗</span>Tezlik</button>
+      <button class="tab" data-panel="p-dist"><span class="ico">📏</span>Masofa</button>
+      <button class="tab" data-panel="p-stop"><span class="ico">🅿️</span>To'xtash</button>
+      <button class="tab" data-panel="p-size"><span class="ico">🚛</span>O'lchamlar</button>
+      <button class="tab" data-panel="p-people"><span class="ico">👥</span>Odam tashish</button>
+      <button class="tab" data-panel="p-med"><span class="ico">🩺</span>Tibbiy yordam</button>
+      <button class="tab" data-panel="p-quiz"><span class="ico">🎯</span>Test rejimi</button>
+    </div>
   </div>
 </nav>
 
@@ -637,10 +668,17 @@ footer b{color:var(--sign-yellow)}
 </footer>
 
 <script>
-/* ===== TABS ===== */
+/* ===== TABS + HAMBURGER ===== */
 const tabs=document.querySelectorAll('.tab');
 const panels=document.querySelectorAll('.panel');
 const searchwrap=document.getElementById('searchwrap');
+const navbar=document.getElementById('navbar');
+const burger=document.getElementById('burger');
+const burgerLabel=document.getElementById('burger-label');
+burger.addEventListener('click',()=>navbar.classList.toggle('open'));
+document.addEventListener('click',e=>{
+  if(navbar.classList.contains('open')&&!navbar.contains(e.target))navbar.classList.remove('open');
+});
 tabs.forEach(t=>t.addEventListener('click',()=>{
   tabs.forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
@@ -651,6 +689,9 @@ tabs.forEach(t=>t.addEventListener('click',()=>{
   clearSearch();
   revealCards();
   if(t.dataset.panel==='p-dist') animateBrakes();
+  /* mobil menyuni yopish + tugma nomini yangilash */
+  burgerLabel.textContent=t.textContent.trim();
+  navbar.classList.remove('open');
   /* header avtomatik yashirinadi — nav tepaga chiqadi */
   document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});
 }));
